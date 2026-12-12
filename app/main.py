@@ -51,8 +51,12 @@ async def main():
     bot = Bot(token=settings.BOT_TOKEN)
     dp = Dispatcher()
 
-    dp.update.outer_middleware(ThrottlingMiddleware(rate_limit=1.0))
-    dp.update.middleware(DbSessionMiddleware())
+    # Ставим антифлуд и БД только на сообщения и кнопки (pre_checkout пройдет без задержек)
+    dp.message.outer_middleware(ThrottlingMiddleware(rate_limit=1.0))
+    dp.callback_query.outer_middleware(ThrottlingMiddleware(rate_limit=1.0))
+
+    dp.message.middleware(DbSessionMiddleware())
+    dp.callback_query.middleware(DbSessionMiddleware())
 
     dp.include_routers(start.router, payment.router, admin.router)
 
